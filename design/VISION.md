@@ -51,32 +51,30 @@ vault (`../vault`), and streams the answer back. The calling mod never reads the
   providers are picked).
 - **The gateway's own vault scope** is `*`: its routes decide the keys, so its install says
   "all keys".
-- **The interface and streaming** (chosen as sketched). The gateway starts its own
-  `https-stream` with the credential header, opens a mod stream to its caller, and forwards every
-  item in `https-stream`'s exact forms (host 19.4), deferring and resuming when the caller is full
-  (host 19.2, Forwarding). This works on today's host. It drops `set-cookie` from the response
-  headers and passes the rest unchanged:
+- **The interface and streaming** (chosen as sketched on 2026-12-07; changed to watane's
+  async-first form on 2026-12-08, watane S434). The gateway sends with `wasi:http@0.3`, setting
+  the credential header itself from the vault, and answers its caller with `wasi:http` types. It
+  copies the upstream body stream to its caller, drops `set-cookie` from the response headers and
+  passes the rest unchanged:
 
   ```wit
   package secrets:gateway@0.1.0;
 
   interface send {
+    use wasi:http/types@0.3.0.{request, response};
     enum error {
       not-in-scope,        // host not in the caller's approved scope
       missing-credential,  // the route names a key the vault lacks
       vault-unavailable,
       bad-request,         // not https, or a credential header set
     }
-    /// request: the JSON of https-stream.start, without account.
-    /// Returns the id of a stream to the caller (stream-sink): first
-    /// {status, headers}, then SSE events or 64 KiB chunks, then
-    /// ended(outcome) as https-stream ends.
-    start: func(request: string) -> result<string, error>;
+    /// Sends `request` with the route's credential header. The response's
+    /// body is the upstream body, copied as it arrives.
+    send: async func(request: request) -> result<response, error>;
   }
   ```
 
-  A consumer must export `stream-sink`. The hand-off of the host stream was not chosen: it would
-  need a host change, and the gateway could then strip nothing.
+  The gateway is built on watane's `watane:host@0.2.0` directly, never on `0.1.0`.
 
 ## Owns
 
@@ -90,14 +88,14 @@ vault (`../vault`), and streams the answer back. The calling mod never reads the
 - Never a credential in an item, an error, a log or a page.
 - Never a request to a host that the caller's approved scope does not name.
 - Never a store of secrets: values come from a vault at each use.
-- Never one vendor's protocol: the request is the `https-stream` request.
+- Never one vendor's protocol: the request is a `wasi:http` request.
 
 ## Provides and consumes
 
 - Provides `secrets:gateway` `send` (collective-stack contract C12, proposed).
-- Consumes `secrets:vault` `read` (C11) with scope `*`; from watane: `https-stream` with
-  credential headers to granted hosts (spec TECHNICAL 9), the new any-HTTPS-host grant, the
-  request scope a provider reads for its caller (F-VAULT-4), streams, `caller`, a page.
+- Consumes `secrets:vault` `read` (C11) with scope `*`; from watane: `wasi:http@0.3` to granted
+  hosts, the new any-HTTPS-host grant, the request scope a provider reads for its caller
+  (F-VAULT-4), `caller`, a page.
 
 ## Order of work
 
