@@ -13,3 +13,19 @@ An incubating watane mod: credentialed HTTPS for other mods, the key added from 
 | watane's own rules | `spec/` in the watane checkout (`../../watane`) |
 
 The chain decides: `design/VISION.md`, then `spec/FUNCTIONAL.md`, then `spec/TECHNICAL.md`, then code.
+
+## Two mods, one package
+
+The repository root is the gateway; `fake/` is "Gateway (scripted)", the scripted fake that
+consumers build against. Both are `mods:gateway@0.1.0` and share `logic/src/rules.rs`,
+`wit/send.wit` and `tests/send.json` byte for byte (`spec/TECHNICAL.md` 2): edit the root's copy,
+then copy it into `fake/`.
+
+## Tests
+
+`./check.sh` is the gate (about 20 s warm): docs, spec-lint, the shared copies,
+`tests/gate.test.sh`, `cargo fmt` and `clippy` of each crate, `watane-dev test` of the gateway and
+the fake with their grants, then the page test (`node tests/page.test.js`). It needs `watane-dev`
+and `watane` of the version CI pins (`.github/workflows/factory-ci.yml`) and `wasm32-wasip3` on
+stable; a cloud session installs them at start (`.claude/factory/cloud-setup.sh`). There is no
+slow test.
