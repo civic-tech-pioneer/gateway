@@ -1,0 +1,38 @@
+{
+ "fakes": {
+  "mods:vault/read": {
+   "get": {
+    "ok": "vault-secret-9c1e"
+   }
+  },
+  "wasi:http/client": {
+   "send": {
+    "status": 302,
+    "headers": {
+     "location": "https://elsewhere.example.test/"
+    },
+    "body": [
+     "moved"
+    ]
+   }
+  }
+ },
+ "steps": [
+  {
+   "call": "send.send",
+   "args": {
+    "request": {
+     "method": "GET",
+     "url": "https://plain.example.test/",
+     "headers": [],
+     "body": []
+    }
+   },
+   "caller": "consumer",
+   "scope": "api.example.test plain.example.test",
+   "returns": {
+    "err": "upstream-failure"
+   }
+  }
+ ]
+}

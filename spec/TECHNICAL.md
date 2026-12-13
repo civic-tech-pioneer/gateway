@@ -153,7 +153,8 @@ Realises: F-SEND-*, F-SCOPE-2, F-SCOPE-3, F-SCOPE-4, F-REQ-*, F-ERR-*, F-ROUTE-2
    value; watane refusing that header: upstream-failure (FUNCTIONAL O-2). No route: no header
    is added.
 6. Send with `wasi:http/client.send`: scheme `https`, the host key as authority, the path and
-   query as read, the caller's method and body. Any error: upstream-failure.
+   query as read, the caller's method and body. Any error, a 3xx response among them (watane
+   refuses redirects, host 19.4): upstream-failure.
 7. Forward the response: the status, its headers without `set-cookie`, and its body read to its
    end, at most 1 MiB. A body over that, or a failed read or trailer: upstream-failure.
 
@@ -188,7 +189,7 @@ Realises: F-FAKE-2
 | Level | Where | What it proves |
 |---|---|---|
 | unit (Wasm) | `logic/src/*.rs`, `fake/logic/src/*.rs` | URL and host reading, scope rule, request checks, template parse and fill, header filter, the order of `send`'s checks, the error mapping |
-| contract | `tests/send.json` = `fake/tests/send.json` (byte-identical), `tests/forward.json`, `tests/routes.json`, `fake/tests/script.json` | `send`'s refusals as a scoped caller on both mods; forwarding with a faked vault and a faked `wasi:http` send; the page-only routes; the fake's script |
+| contract | `tests/send.json` = `fake/tests/send.json` (byte-identical), `tests/forward.json`, `tests/missing-credential.json`, `tests/bad-credential.json`, `tests/vault-unavailable.json`, `tests/upstream-failure.json`, `tests/redirect.json`, `tests/authorization-route.json`, `tests/routes.json`, `fake/tests/script.json` | `send`'s refusals as a scoped caller on both mods; forwarding with a faked vault and a faked `wasi:http` send, and each error after step 4; a redirect refused; an `Authorization` route refused by watane (FUNCTIONAL O-2); the page-only routes; the fake's script |
 | page | `tests/page.test.js` (node, a scripted `watane` and a small DOM) | the form, the table, and only known error texts on the page |
 | gate | `tests/gate.test.sh` | the gate's shared-copy checks fail on a drifted copy |
 

@@ -23,6 +23,8 @@ done
 WATANE_HOME=$(mktemp -d); export WATANE_HOME  # never the real home
 trap 'rm -rf "$WATANE_HOME"' EXIT
 watane-dev doctor --json >/dev/null
+# Contract files cannot hold comments; what the ones without a unit twin prove: tests/redirect.json
+# F-SEND-5 (watane refuses a 3xx: upstream-failure), tests/authorization-route.json FUNCTIONAL O-2.
 for dir in . fake; do
   watane-dev test --json --dir "$dir" | python3 -c '
 import json, sys

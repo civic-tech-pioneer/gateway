@@ -272,6 +272,20 @@ fn checked_route(route: &routes::Route) -> Result<String, routes::RouteError> {
     Ok(host)
 }
 
+/// `routes.put` on the routes: one route per host, a new one replaces it (F-ROUTE-2). Only the
+/// template is kept, never a value from the vault (F-SECRET-2).
+fn put_route(all: &mut Routes, route: routes::Route) -> Result<(), routes::RouteError> {
+    let host = checked_route(&route)?;
+    all.insert(
+        host,
+        Stored {
+            header: route.header,
+            value: route.value,
+        },
+    );
+    Ok(())
+}
+
 impl routes::Guest for Mod {
     async fn list() -> Result<Vec<routes::Route>, routes::RouteError> {
         page_only()?;
@@ -287,15 +301,8 @@ impl routes::Guest for Mod {
 
     async fn put(route: routes::Route) -> Result<(), routes::RouteError> {
         page_only()?;
-        let host = checked_route(&route)?;
         let mut all = load_routes();
-        all.insert(
-            host,
-            Stored {
-                header: route.header,
-                value: route.value,
-            },
-        );
+        put_route(&mut all, route)?;
         save_routes(&all);
         Ok(())
     }
@@ -523,6 +530,29 @@ mod tests {
             checked_route(&route("x.test", "A", "literal-secret")),
             Err(routes::RouteError::BadValue)
         ));
+    }
+
+    /// F-ROUTE-2, F-SECRET-1, F-SECRET-2: one route per host, replaced by the next put; the state
+    /// and what the page lists hold the template, never a value.
+    #[test]
+    fn f_route_2_one_route_per_host() {
+        let mut all = Routes::new();
+        let route = |host: &str, value: &str| routes::Route {
+            host: host.into(),
+            header: "Authorization".into(),
+            value: value.into(),
+        };
+        put_route(&mut all, route("api.example.test", "Bearer {jev.key}")).unwrap();
+        put_route(&mut all, route("API.example.test.", "Token {jev.key}")).unwrap();
+        assert_eq!(all.len(), 1);
+        assert_eq!(all["api.example.test"].value, "Token {jev.key}");
+        assert!(put_route(&mut all, route("api.example.test", "secret-without-key")).is_err());
+        assert_eq!(all["api.example.test"].value, "Token {jev.key}");
+        let saved = String::from_utf8(serde_json::to_vec(&all).unwrap()).unwrap();
+        assert_eq!(
+            saved,
+            r#"{"api.example.test":{"header":"Authorization","value":"Token {jev.key}"}}"#
+        );
     }
 
     /// F-ERR-4: every error is a bare case; none can carry text.
