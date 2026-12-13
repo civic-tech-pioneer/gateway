@@ -58,7 +58,7 @@ function load(replies) {
 const same = (actual, expected, msg) => assert.strictEqual(JSON.stringify(actual), JSON.stringify(expected), msg);
 const settle = () => new Promise((resolve) => setImmediate(resolve));
 const ROUTES = [
-  { host: 'api.example.com', header: 'authorization', value: 'Bearer ${jev.key}' },
+  { host: 'api.example.com', header: 'authorization', value: 'Bearer {jev.key}' },
   { host: 'b.example.org', header: 'x-api-key', value: '${b.key}' },
 ];
 const fill = (page, host, header, value) => {
