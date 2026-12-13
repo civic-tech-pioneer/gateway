@@ -47,8 +47,35 @@
    "caller": "consumer",
    "scope": "api.example.test plain.example.test",
    "returns": {
-    "err": "upstream-failure"
+    "ok": {
+     "status": 200,
+     "headers": [
+      {
+       "name": "content-type",
+       "value": [116, 101, 120, 116, 47, 112, 108, 97, 105, 110]
+      },
+      {
+       "name": "x-up",
+       "value": [49]
+      }
+     ],
+     "body": [97, 98, 99, 100]
+    }
    }
+  },
+  {
+   "call": "send.send",
+   "args": {
+    "request": {
+     "method": "GET",
+     "url": "https://other.example.test/",
+     "headers": [],
+     "body": []
+    }
+   },
+   "caller": "consumer",
+   "scope": "api.example.test",
+   "returns": { "err": "not-in-scope" }
   }
  ]
 }

@@ -58,7 +58,7 @@ about a person or a mod describe what the gateway allows or enables.
 
 ### 2.5 Routes (serves the vision's Decisions: "Routes"; "The gateway's own vault scope")
 
-- **F-ROUTE-1** A route has a host, a header name that is an HTTP token and not `Host` or a `Proxy-*` header, and a value template of 1 to 4096 bytes with no control character, that names at least one vault key in braces. The gateway refuses any other route: bad-host, bad-header or bad-value.
+- **F-ROUTE-1** A route has a host, a header name that is an HTTP token and not `Host` or a `Proxy-*` header, and a value template of 1 to 4096 bytes with no ASCII control byte, that names at least one vault key in braces. The gateway refuses any other route: bad-host, bad-header or bad-value.
 - **F-ROUTE-2** There is at most one route per host; putting a route for a host replaces its route.
 - **F-ROUTE-3** A change of routes applies at the next call.
 - **F-ROUTE-4** The gateway reads each key of a route from the vault at each use, under its own scope `*`; it keeps no credential between calls.
@@ -123,9 +123,3 @@ F-FAKE-2).
   the namespace `mods`; so `send` is built as `mods:gateway/send@0.1.0` with records and buffered
   bodies (the deputy's answer to BLOCKED S490, option (a)). The vision's block awaits the human's
   approval. Owner: the deputy, with the human.
-- O-2 watane rc.8 refuses `Authorization`, `Cookie` and `Proxy-*` on every `wasi:http` request,
-  the gateway's included (host 19.4), although watane's spec lets a mod set its own credential
-  headers to its granted hosts (watane TECHNICAL 9, "Vault and gateway"; it names `https-stream`).
-  Until watane admits them on `wasi:http` for a mod with the any-host grant, a route whose header
-  is `Authorization` fails at send with upstream-failure (TECHNICAL 4). Owner: the watane deputy
-  (C14).
