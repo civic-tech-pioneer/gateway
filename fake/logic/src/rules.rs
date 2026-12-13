@@ -199,7 +199,11 @@ pub struct Template(Vec<Part>);
 impl Template {
     /// Reads a template; `None` is bad-value.
     pub fn parse(text: &str) -> Option<Template> {
-        if text.is_empty() || text.len() > MAX_TEMPLATE || !valid_value(text.as_bytes()) {
+        // No control character, a tab included (F-ROUTE-1); a filled value may hold one.
+        if text.is_empty()
+            || text.len() > MAX_TEMPLATE
+            || text.bytes().any(|b| b.is_ascii_control())
+        {
             return None;
         }
         let mut parts = Vec::new();
