@@ -1,0 +1,14 @@
+package mods:gateway@0.1.0;
+
+/// The gateway's own page edits the routes here; any other caller gets not-page. A route's
+/// value is a template that names vault keys (`Bearer {jev.key}`), never a secret (TECHNICAL 2).
+interface routes {
+  record route { host: string, header: string, value: string }
+  enum route-error { bad-host, bad-header, bad-value, not-page }
+  /// Every route, sorted by host.
+  %list: async func() -> result<list<route>, route-error>;
+  /// Adds the route of a host, or replaces it.
+  put: async func(route: route) -> result<_, route-error>;
+  /// Removes the route of a host; whether there was one.
+  remove: async func(host: string) -> result<bool, route-error>;
+}

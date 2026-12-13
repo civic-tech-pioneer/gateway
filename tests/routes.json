@@ -1,0 +1,219 @@
+{
+ "steps": [
+  {
+   "call": "routes.list",
+   "returns": {
+    "ok": []
+   }
+  },
+  {
+   "call": "routes.put",
+   "args": {
+    "route": {
+     "host": "http://x.test",
+     "header": "X-Api-Key",
+     "value": "{k}"
+    }
+   },
+   "returns": {
+    "err": "bad-host"
+   }
+  },
+  {
+   "call": "routes.put",
+   "args": {
+    "route": {
+     "host": "x.test",
+     "header": "Host",
+     "value": "{k}"
+    }
+   },
+   "returns": {
+    "err": "bad-header"
+   }
+  },
+  {
+   "call": "routes.put",
+   "args": {
+    "route": {
+     "host": "x.test",
+     "header": "Proxy-Authorization",
+     "value": "{k}"
+    }
+   },
+   "returns": {
+    "err": "bad-header"
+   }
+  },
+  {
+   "call": "routes.put",
+   "args": {
+    "route": {
+     "host": "x.test",
+     "header": "X-Api-Key",
+     "value": "a-literal-secret"
+    }
+   },
+   "returns": {
+    "err": "bad-value"
+   }
+  },
+  {
+   "call": "routes.put",
+   "args": {
+    "route": {
+     "host": "x.test",
+     "header": "X-Api-Key",
+     "value": "{Bad.Key}"
+    }
+   },
+   "returns": {
+    "err": "bad-value"
+   }
+  },
+  {
+   "call": "routes.put",
+   "args": {
+    "route": {
+     "host": "API.Example.test.",
+     "header": "Authorization",
+     "value": "Bearer {jev.key}"
+    }
+   },
+   "returns": {
+    "ok": null
+   }
+  },
+  {
+   "call": "routes.put",
+   "args": {
+    "route": {
+     "host": "b.example.test:8443",
+     "header": "X-Api-Key",
+     "value": "{b.key}"
+    }
+   },
+   "returns": {
+    "ok": null
+   }
+  },
+  {
+   "call": "routes.list",
+   "returns": {
+    "ok": [
+     {
+      "host": "api.example.test",
+      "header": "Authorization",
+      "value": "Bearer {jev.key}"
+     },
+     {
+      "host": "b.example.test:8443",
+      "header": "X-Api-Key",
+      "value": "{b.key}"
+     }
+    ]
+   }
+  },
+  {
+   "call": "routes.put",
+   "args": {
+    "route": {
+     "host": "api.example.test",
+     "header": "X-Api-Key",
+     "value": "{example.key}"
+    }
+   },
+   "returns": {
+    "ok": null
+   }
+  },
+  {
+   "call": "routes.list",
+   "returns": {
+    "ok": [
+     {
+      "host": "api.example.test",
+      "header": "X-Api-Key",
+      "value": "{example.key}"
+     },
+     {
+      "host": "b.example.test:8443",
+      "header": "X-Api-Key",
+      "value": "{b.key}"
+     }
+    ]
+   }
+  },
+  {
+   "call": "routes.remove",
+   "args": {
+    "host": "B.example.test:8443"
+   },
+   "returns": {
+    "ok": true
+   }
+  },
+  {
+   "call": "routes.remove",
+   "args": {
+    "host": "b.example.test:8443"
+   },
+   "returns": {
+    "ok": false
+   }
+  },
+  {
+   "call": "routes.remove",
+   "args": {
+    "host": "http://x"
+   },
+   "returns": {
+    "err": "bad-host"
+   }
+  },
+  {
+   "call": "routes.list",
+   "caller": "consumer",
+   "scope": "api.example.test",
+   "returns": {
+    "err": "not-page"
+   }
+  },
+  {
+   "call": "routes.put",
+   "caller": "consumer",
+   "args": {
+    "route": {
+     "host": "evil.test",
+     "header": "X-A",
+     "value": "{k}"
+    }
+   },
+   "returns": {
+    "err": "not-page"
+   }
+  },
+  {
+   "call": "routes.remove",
+   "caller": "consumer",
+   "args": {
+    "host": "api.example.test"
+   },
+   "returns": {
+    "err": "not-page"
+   }
+  },
+  {
+   "call": "routes.list",
+   "returns": {
+    "ok": [
+     {
+      "host": "api.example.test",
+      "header": "X-Api-Key",
+      "value": "{example.key}"
+     }
+    ]
+   }
+  }
+ ]
+}
