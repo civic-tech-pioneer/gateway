@@ -184,11 +184,21 @@ async function ac4_changedMessageRereads() {
   assert.deepStrictEqual(page.calls.slice(before).map((c) => c.fn), ['routes.list']);
 }
 
+// F-ROUTE-1 (review S490 F1.1): the page's examples are templates the gateway reads, `{<key>}`;
+// a `$` before the brace would be literal text and reach the host in front of the value.
+async function f_route_1_pageExamplesAreTemplates() {
+  const html = fs.readFileSync(path.join(__dirname, '..', 'ui', 'index.html'), 'utf8');
+  assert.ok(html.includes('<code>Bearer {jev.key}</code>'), 'hint example');
+  assert.ok(html.includes('placeholder="Bearer {jev.key}"'), 'placeholder example');
+  assert.ok(!html.includes('${'), 'no ${ in the page');
+}
+
 (async () => {
   for (const test of [ac1_drawsTableFromList, ac1_emptyListSaysNoRoutes, ac2_putSuccessClearsAndRereads,
     ac2_eachKnownCaseHasOwnTextAndKeepsFields, ac3_unknownCaseRejectedAndThrownShowGeneric,
-    ac4_replaceFillsForm, ac4_removeCallsAndRereads, ac4_changedMessageRereads]) {
+    ac4_replaceFillsForm, ac4_removeCallsAndRereads, ac4_changedMessageRereads,
+    f_route_1_pageExamplesAreTemplates]) {
     await test();
   }
-  console.log('page: table, form, remove, changed re-read, only known error texts: passed');
+  console.log('page: table, form, remove, changed re-read, only known error texts, template examples: passed');
 })().catch((error) => { console.error(error); process.exit(1); });
