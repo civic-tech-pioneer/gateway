@@ -2,6 +2,13 @@
 
 A record, newest first: never cite it as a rule.
 
+## 2026-12-13: the vision's interface in plain words
+
+The human, in watane's sync session, on the proposal to replace this VISION's WIT block with plain words and to reword the never line as "Never one vendor's protocol: requests are standard web requests.", answered: "agree with the rest". They also said: "a vision shouldn't contain technical details".
+
+- The interface paragraph: the WIT block replaced by what the gateway does and refuses, in plain words; the signature stays in `spec/TECHNICAL.md` section 2, unchanged.
+- The never line "the request is a `wasi:http` request" reworded to "requests are standard web requests". No meaning changes.
+
 ## 2026-12-08: forwarding in watane's async-first form
 
 The human, in watane's sync session, on [watane#527](https://github.com/civic-tech-pioneer/watane/issues/527)
