@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gateway</title>
+<link rel="stylesheet" href="drift.css">
+<link rel="stylesheet" href="gateway.css">
+</head>
+<body>
+<main>
+<section class="card">
+<h1>Gateway</h1>
+<p class="hint">Which header goes to which host. The value is a template that names vault keys, such as <code>Bearer ${jev.key}</code>; the page never sees a key's value.</p>
+<form id="add" class="row" autocomplete="off">
+  <div class="field"><label for="host">Host</label><input id="host" name="host" placeholder="api.example.com" spellcheck="false" required></div>
+  <div class="field"><label for="header">Header</label><input id="header" name="header" placeholder="authorization" spellcheck="false" required></div>
+  <div class="field"><label for="value">Value template</label><input id="value" name="value" placeholder="Bearer ${jev.key}" spellcheck="false" required></div>
+  <button id="save" class="pri" type="submit">Save</button>
+</form>
+<p id="error" class="err" role="alert"></p>
+</section>
+<section class="card">
+<h2>Routes</h2>
+<table id="routes"><thead><tr><th>Host</th><th>Header</th><th>Template</th><th></th></tr></thead><tbody></tbody></table>
+<p id="no-routes" class="hint" hidden>No routes yet.</p>
+</section>
+</main>
+<script src="/watane.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
