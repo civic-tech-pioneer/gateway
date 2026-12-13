@@ -9,9 +9,9 @@ const body = document.querySelector('#routes tbody');
 const none = document.getElementById('no-routes');
 
 const SAY = {
-  'bad-host': 'A host is a name such as api.example.com, without a scheme, path or port.',
-  'bad-header': 'A header is a name such as authorization, made of letters, digits and hyphens.',
-  'bad-value': 'A value template is text that may name vault keys as ${jev.key}; check the braces and the key names.',
+  'bad-host': 'A host is a name such as api.example.com, or api.example.com:8443, without a scheme or path.',
+  'bad-header': 'A header is a name such as Authorization or X-Api-Key; Host and Proxy- headers cannot be set.',
+  'bad-value': 'A value names at least one vault key in braces, such as Bearer {jev.key}; keep the secret itself in the vault.',
   'not-page': 'Only the gateway page manages routes.',
 };
 const GENERIC = 'That did not work. Try again; if it goes on, restart watane.';
