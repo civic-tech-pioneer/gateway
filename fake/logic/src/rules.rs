@@ -435,6 +435,7 @@ mod tests {
             "{{jev.key}}",
             "{jev..key}",
             "Bearer {jev.key}\n",
+            "Bearer\t{jev.key}",
         ] {
             assert_eq!(Template::parse(bad), None, "{bad:?}");
         }
