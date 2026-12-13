@@ -11,11 +11,11 @@
 <main>
 <section class="card">
 <h1>Gateway</h1>
-<p class="hint">Which header goes to which host. The value is a template that names vault keys, such as <code>Bearer ${jev.key}</code>; the page never sees a key's value.</p>
+<p class="hint">Which header goes to which host. The value is a template that names vault keys, such as <code>Bearer {jev.key}</code>; the page never sees a key's value.</p>
 <form id="add" class="row" autocomplete="off">
   <div class="field"><label for="host">Host</label><input id="host" name="host" placeholder="api.example.com" spellcheck="false" required></div>
   <div class="field"><label for="header">Header</label><input id="header" name="header" placeholder="authorization" spellcheck="false" required></div>
-  <div class="field"><label for="value">Value template</label><input id="value" name="value" placeholder="Bearer ${jev.key}" spellcheck="false" required></div>
+  <div class="field"><label for="value">Value template</label><input id="value" name="value" placeholder="Bearer {jev.key}" spellcheck="false" required></div>
   <button id="save" class="pri" type="submit">Save</button>
 </form>
 <p id="error" class="err" role="alert"></p>
