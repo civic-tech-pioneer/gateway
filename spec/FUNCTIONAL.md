@@ -33,7 +33,7 @@ about a person or a mod describe what the gateway allows or enables.
 - **F-SEND-2** When the request's host has a route, the gateway adds the route's header with the credential, filled from the vault at that call; the caller never receives the credential from the gateway.
 - **F-SEND-3** When the request's host has no route, the gateway sends the request without a credential.
 - **F-SEND-4** The response holds the upstream status, every upstream header except `set-cookie` (any case), and the upstream body read to its end.
-- **F-SEND-5** The gateway follows no redirect: a 3xx response is answered as it came.
+- **F-SEND-5** The gateway follows no redirect: watane refuses a 3xx response (host 19.4), so the gateway answers upstream-failure and the caller gets no `Location`.
 
 ### 2.2 The caller's scope (serves the vision's Decisions: "The consumer's scope"; Never: "a request to a host that the caller's approved scope does not name")
 
@@ -53,7 +53,7 @@ about a person or a mod describe what the gateway allows or enables.
 
 - **F-ERR-1** If a route names a key that the vault has no value for, or a value that cannot be a header value, the gateway answers missing-credential and sends nothing.
 - **F-ERR-2** If the vault refuses the gateway's own read (its scope was withheld), the gateway answers vault-unavailable and sends nothing.
-- **F-ERR-3** If the upstream cannot be reached, watane refuses the send, the response is over 1 MiB, or its body fails before its end, the gateway answers upstream-failure.
+- **F-ERR-3** If the upstream cannot be reached, watane refuses the send or its 3xx response, the response is over 1 MiB, or its body fails before its end, the gateway answers upstream-failure.
 - **F-ERR-4** Each error is one of the five cases and carries no text, so no error holds a credential.
 
 ### 2.5 Routes (serves the vision's Decisions: "Routes"; "The gateway's own vault scope")
