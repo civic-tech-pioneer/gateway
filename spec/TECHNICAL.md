@@ -15,7 +15,8 @@ Realises: – (watane's mod model and the vision's Never list)
   `serde` (derive), which watane's allowlist has. No other dependency: the URL and header rules are
   the gateway's own code (section 3).
 - The host surface is `watane:host@0.2.0` only, with `wasi:http@0.3.0`. CI pins watane
-  `0.1.5-rc.8`, the first release with the any-HTTPS-host grant (S481, collective-stack C14).
+  `0.1.5-rc.9`, which carries the any-HTTPS-host grant (S481, collective-stack C14) and admits a
+  mod's own credential headers to its granted hosts on `wasi:http` (watane S491).
 - Grants, from the world and `mod.toml` (watane pkg 4.2, 4.5): private storage; `caller` (no
   grant); a call to `mods:vault/read` with the request scope `*`; `[http] any_host = true` and no
   named host (`http-any`). No environment, no `manage` of the host.
@@ -122,10 +123,10 @@ All in `rules.rs` (shared) unless named.
   A **credential header** is `authorization`, `cookie`, a name starting with `proxy-`, or the
   route's header name of the request's host, compared without case.
 - **Body**: at most 1,048,576 bytes, each way.
-- **Value template**: 1 to 4096 bytes, no control character; literal text and `{<key>}` parts,
+- **Value template**: 1 to 4096 bytes, no ASCII control byte; literal text and `{<key>}` parts,
   where `<key>` has the vault's key form (`[a-z0-9]+(\.[a-z0-9]+)*`, at most 128 bytes); any other
   `{` or `}` is bad-value; at least one key. The filled value is the template with each part
-  replaced by the key's vault value; a filled value with a control character is
+  replaced by the key's vault value; a filled value that fails the header-value rule above is
   missing-credential.
 - **Route header name**: an HTTP token, not `host` and not starting with `proxy-`.
 - **Response headers**: every upstream header but `set-cookie` (without case), in upstream order.
@@ -149,8 +150,8 @@ Realises: F-SEND-*, F-SCOPE-2, F-SCOPE-3, F-SCOPE-4, F-REQ-*, F-ERR-*, F-ROUTE-2
 5. Read the route of the host from state. With a route: read each key of its template from the
    vault (`mods:vault/read.get`, the gateway's scope `*`), in template order. `not-found` or
    `bad-key`: missing-credential; `not-in-scope`: vault-unavailable. Fill the template; a value
-   with a control character: missing-credential. Append the route's header with the filled
-   value; watane refusing that header: upstream-failure (FUNCTIONAL O-2). No route: no header
+   that is not a valid header value (section 3): missing-credential. Append the route's header
+   with the filled value; watane refusing that header: upstream-failure. No route: no header
    is added.
 6. Send with `wasi:http/client.send`: scheme `https`, the host key as authority, the path and
    query as read, the caller's method and body. Any error, a 3xx response among them (watane
@@ -189,7 +190,7 @@ Realises: F-FAKE-2
 | Level | Where | What it proves |
 |---|---|---|
 | unit (Wasm) | `logic/src/*.rs`, `fake/logic/src/*.rs` | URL and host reading, scope rule, request checks, template parse and fill, header filter, the order of `send`'s checks, the error mapping |
-| contract | `tests/send.json` = `fake/tests/send.json` (byte-identical), `tests/forward.json`, `tests/missing-credential.json`, `tests/bad-credential.json`, `tests/vault-unavailable.json`, `tests/upstream-failure.json`, `tests/redirect.json`, `tests/authorization-route.json`, `tests/routes.json`, `fake/tests/script.json` | `send`'s refusals as a scoped caller on both mods; forwarding with a faked vault and a faked `wasi:http` send, and each error after step 4; a redirect refused; an `Authorization` route refused by watane (FUNCTIONAL O-2); the page-only routes; the fake's script |
+| contract | `tests/send.json` = `fake/tests/send.json` (byte-identical), `tests/forward.json`, `tests/missing-credential.json`, `tests/bad-credential.json`, `tests/vault-unavailable.json`, `tests/upstream-failure.json`, `tests/redirect.json`, `tests/authorization-route.json`, `tests/routes.json`, `fake/tests/script.json` | `send`'s refusals as a scoped caller on both mods; forwarding with a faked vault and a faked `wasi:http` send, and each error after step 4; a redirect refused; an `Authorization` route accepted by watane, with the credential absent from the caller's response; the page-only routes; the fake's script |
 | page | `tests/page.test.js` (node, a scripted `watane` and a small DOM) | the form, the table, and only known error texts on the page |
 | gate | `tests/gate.test.sh` | the gate's shared-copy checks fail on a drifted copy |
 
@@ -244,4 +245,3 @@ Realises: – (the choices below, with their reasons)
 ## 9. Open
 
 - O-1 The interface's form: FUNCTIONAL O-1.
-- O-2 Credential headers on `wasi:http`: FUNCTIONAL O-2.
