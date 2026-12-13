@@ -239,6 +239,7 @@ Realises: – (the choices below, with their reasons)
 ## 8. Not designed yet
 
 - A streamed response body (FUNCTIONAL, Later).
+- Accepted risk (S490 r1): the page shows no generic error if `watane.call` throws synchronously instead of rejecting; that takes a failed bridge.
 
 ## 9. Open
 
