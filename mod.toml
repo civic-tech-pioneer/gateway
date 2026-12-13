@@ -1,0 +1,9 @@
+name = "Gateway"
+summary = "Sends HTTPS requests for the mods you grant, to the hosts their scope names, and adds the key from your vault; they never read it."
+repository = "https://github.com/civic-tech-pioneer/gateway"
+
+[http]
+any_host = true
+
+[request_scopes]
+"mods:vault/read" = "*"

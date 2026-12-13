@@ -1,0 +1,154 @@
+{
+ "fakes": {
+  "mods:vault/read": {
+   "get": {
+    "ok": "vault-secret-9c1e"
+   }
+  },
+  "wasi:http/client": {
+   "send": {
+    "status": 200,
+    "headers": {
+     "content-type": "text/plain",
+     "set-cookie": "session=1",
+     "x-up": "1"
+    },
+    "body": [
+     "ab",
+     "cd"
+    ]
+   }
+  }
+ },
+ "steps": [
+  {
+   "call": "routes.put",
+   "args": {
+    "route": {
+     "host": "api.example.test",
+     "header": "X-Api-Key",
+     "value": "{example.key}"
+    }
+   },
+   "returns": {
+    "ok": null
+   }
+  },
+  {
+   "call": "send.send",
+   "args": {
+    "request": {
+     "method": "POST",
+     "url": "https://api.example.test/v1?q=1",
+     "headers": [
+      {
+       "name": "Accept",
+       "value": [
+        116,
+        101,
+        120,
+        116,
+        47,
+        112,
+        108,
+        97,
+        105,
+        110
+       ]
+      }
+     ],
+     "body": [
+      104,
+      101,
+      108,
+      108,
+      111
+     ]
+    }
+   },
+   "caller": "consumer",
+   "scope": "api.example.test plain.example.test",
+   "returns": {
+    "ok": {
+     "status": 200,
+     "headers": [
+      {
+       "name": "content-type",
+       "value": [
+        116,
+        101,
+        120,
+        116,
+        47,
+        112,
+        108,
+        97,
+        105,
+        110
+       ]
+      },
+      {
+       "name": "x-up",
+       "value": [
+        49
+       ]
+      }
+     ],
+     "body": [
+      97,
+      98,
+      99,
+      100
+     ]
+    }
+   }
+  },
+  {
+   "call": "send.send",
+   "args": {
+    "request": {
+     "method": "GET",
+     "url": "https://plain.example.test/",
+     "headers": [],
+     "body": []
+    }
+   },
+   "caller": "consumer",
+   "scope": "api.example.test plain.example.test",
+   "returns": {
+    "ok": {
+     "status": 200,
+     "headers": [
+      {
+       "name": "content-type",
+       "value": [
+        116,
+        101,
+        120,
+        116,
+        47,
+        112,
+        108,
+        97,
+        105,
+        110
+       ]
+      },
+      {
+       "name": "x-up",
+       "value": [
+        49
+       ]
+      }
+     ],
+     "body": [
+      97,
+      98,
+      99,
+      100
+     ]
+    }
+   }
+  }
+ ]
+}

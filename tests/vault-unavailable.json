@@ -1,0 +1,54 @@
+{
+ "fakes": {
+  "mods:vault/read": {
+   "get": {
+    "err": "not-in-scope"
+   }
+  },
+  "wasi:http/client": {
+   "send": {
+    "status": 200,
+    "headers": {
+     "content-type": "text/plain",
+     "set-cookie": "session=1",
+     "x-up": "1"
+    },
+    "body": [
+     "ab",
+     "cd"
+    ]
+   }
+  }
+ },
+ "steps": [
+  {
+   "call": "routes.put",
+   "args": {
+    "route": {
+     "host": "api.example.test",
+     "header": "X-Api-Key",
+     "value": "{example.key}"
+    }
+   },
+   "returns": {
+    "ok": null
+   }
+  },
+  {
+   "call": "send.send",
+   "args": {
+    "request": {
+     "method": "GET",
+     "url": "https://api.example.test/",
+     "headers": [],
+     "body": []
+    }
+   },
+   "caller": "consumer",
+   "scope": "api.example.test plain.example.test",
+   "returns": {
+    "err": "vault-unavailable"
+   }
+  }
+ ]
+}
