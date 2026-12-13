@@ -211,7 +211,7 @@ async fn buffer(forwarded: Forwarded) -> Result<send::Response, send::Error> {
         }
     }
     drop(body);
-    trailers.await.map_err(|_| send::Error::UpstreamFailure)?;
+    ended(trailers.await)?;
     Ok(send::Response {
         status,
         headers: headers
@@ -220,6 +220,12 @@ async fn buffer(forwarded: Forwarded) -> Result<send::Response, send::Error> {
             .collect(),
         body: bytes,
     })
+}
+
+/// The upstream's end: a failed read or trailer is upstream-failure (TECHNICAL 4). The future
+/// awaits to its payload (wit-bindgen 0.63), so this one `Result` is every error layer there is.
+fn ended(trailers: Result<Option<Fields>, ErrorCode>) -> Result<(), send::Error> {
+    trailers.map(drop).map_err(|_| send::Error::UpstreamFailure)
 }
 
 impl send::Guest for Mod {
@@ -553,6 +559,23 @@ mod tests {
             saved,
             r#"{"api.example.test":{"header":"Authorization","value":"Token {jev.key}"}}"#
         );
+    }
+
+    /// F-ERR-3, TECHNICAL 4 (review S490 F1.2): an upstream trailer error is upstream-failure;
+    /// `tests/upstream-failure.json` proves the same through a whole `send`.
+    #[test]
+    fn f_err_3_trailer_error_is_upstream_failure() {
+        assert!(ended(Ok(None)).is_ok());
+        for error in [
+            ErrorCode::HttpResponseIncomplete,
+            ErrorCode::ConnectionTerminated,
+            ErrorCode::InternalError(Some("upstream said secret-9d41".into())),
+        ] {
+            assert!(matches!(
+                ended(Err(error)),
+                Err(send::Error::UpstreamFailure)
+            ));
+        }
     }
 
     /// F-ERR-4: every error is a bare case; none can carry text.
