@@ -51,28 +51,13 @@ vault (`../vault`), and streams the answer back. The calling mod never reads the
   providers are picked).
 - **The gateway's own vault scope** is `*`: its routes decide the keys, so its install says
   "all keys".
-- **The interface and streaming** (chosen as sketched on 2026-12-07; changed to watane's
-  async-first form on 2026-12-08, watane S434). The gateway sends with `wasi:http@0.3`, setting
-  the credential header itself from the vault, and answers its caller with `wasi:http` types. It
-  copies the upstream body stream to its caller, drops `set-cookie` from the response headers and
-  passes the rest unchanged:
-
-  ```wit
-  package secrets:gateway@0.1.0;
-
-  interface send {
-    use wasi:http/types@0.3.0.{request, response};
-    enum error {
-      not-in-scope,        // host not in the caller's approved scope
-      missing-credential,  // the route names a key the vault lacks
-      vault-unavailable,
-      bad-request,         // not https, or a credential header set
-    }
-    /// Sends `request` with the route's credential header. The response's
-    /// body is the upstream body, copied as it arrives.
-    send: async func(request: request) -> result<response, error>;
-  }
-  ```
+- **The interface and streaming** (chosen as sketched on 2026-12-07; async-first since
+  2026-12-08). A caller hands the gateway a standard web request. The gateway adds the route's
+  credential from the vault, sends the request, and hands back the response, its body passed on
+  as it arrives. It drops the cookies the upstream sets and passes the rest unchanged. It refuses
+  a request to a host outside the caller's approved scope, one whose route names a key the vault
+  lacks, one it cannot get the key for, and one that is not HTTPS or sets a credential itself.
+  The interface is in `spec/TECHNICAL.md` section 2.
 
   The gateway is built on watane's `watane:host@0.2.0` directly, never on `0.1.0`.
 
@@ -88,7 +73,7 @@ vault (`../vault`), and streams the answer back. The calling mod never reads the
 - Never a credential in an item, an error, a log or a page.
 - Never a request to a host that the caller's approved scope does not name.
 - Never a store of secrets: values come from a vault at each use.
-- Never one vendor's protocol: the request is a `wasi:http` request.
+- Never one vendor's protocol: requests are standard web requests.
 
 ## Provides and consumes
 
