@@ -24,7 +24,7 @@ participant, and never read the key.
 
 ## Non-goals
 
-- **VB1** Never a credential shown to a mod, in an error, a log or on a page.
+- **VB1** Never a credential in an item, an error, a log or a page.
 - **VB2** Never a request to a host that the caller's approved scope does not name.
 - **VB3** Never a store of secrets: values come from a vault at each use.
 - **VB4** Never one vendor's protocol: requests are standard web requests.
