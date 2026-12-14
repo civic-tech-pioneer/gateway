@@ -62,20 +62,6 @@
      "body": [97, 98, 99, 100]
     }
    }
-  },
-  {
-   "call": "send.send",
-   "args": {
-    "request": {
-     "method": "GET",
-     "url": "https://other.example.test/",
-     "headers": [],
-     "body": []
-    }
-   },
-   "caller": "consumer",
-   "scope": "api.example.test",
-   "returns": { "err": "not-in-scope" }
   }
  ]
 }

@@ -23,9 +23,15 @@ done
 WATANE_HOME=$(mktemp -d); export WATANE_HOME  # never the real home
 trap 'rm -rf "$WATANE_HOME"' EXIT
 watane-dev doctor --json >/dev/null
+# The contract tests hold for the watane CI pins; another version fails them with a misleading error.
+pin=$(sed -n 's/^ *WATANE_VERSION: *\([0-9A-Za-z.-]*\).*/\1/p' .github/workflows/factory-ci.yml | head -1)
+have=$(watane-dev --version)
+[ "$have" = "watane-dev $pin" ] || { echo "gate: $have, but CI pins watane $pin"; exit 1; }
 # Contract files cannot hold comments; what the ones without a unit twin prove: tests/redirect.json
-# F-SEND-5 (watane refuses a 3xx: upstream-failure); tests/authorization-route.json F-SEND-2,
-# F-SEND-4 and F-SECRET-1 (a route's Authorization succeeds without exposing the credential).
+# F-SEND-5 (watane refuses a 3xx: upstream-failure); tests/authorization-route.json F-SEND-4 and
+# F-SECRET-1 (watane accepts a mod's own Authorization; set-cookie dropped, no credential returned);
+# tests/route-header-refused.json F-SEND-2 (the route's header is appended: watane refuses
+# Connection, upstream-failure, TECHNICAL 4 step 5).
 for dir in . fake; do
   watane-dev test --json --dir "$dir" | python3 -c '
 import json, sys

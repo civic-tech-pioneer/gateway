@@ -249,7 +249,7 @@ impl send::Guest for Mod {
             }
             None => None,
         };
-        // watane refusing the route's header is not the caller's fault (FUNCTIONAL O-2).
+        // watane refusing the route's header is not the caller's fault (TECHNICAL 4 step 5).
         let fields = Fields::from_list(&outgoing(&request.headers, route))
             .map_err(|_| send::Error::UpstreamFailure)?;
         let forwarded = forward(&plan.target, &request.method, fields, request.body).await?;
