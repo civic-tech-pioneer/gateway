@@ -190,7 +190,7 @@ Realises: F-FAKE-2
 | Level | Where | What it proves |
 |---|---|---|
 | unit (Wasm) | `logic/src/*.rs`, `fake/logic/src/*.rs` | URL and host reading, scope rule, request checks, template parse and fill, header filter, the order of `send`'s checks, the error mapping |
-| contract | `tests/send.json` = `fake/tests/send.json` (byte-identical), `tests/forward.json`, `tests/missing-credential.json`, `tests/bad-credential.json`, `tests/vault-unavailable.json`, `tests/upstream-failure.json`, `tests/redirect.json`, `tests/authorization-route.json`, `tests/routes.json`, `fake/tests/script.json` | `send`'s refusals as a scoped caller on both mods; forwarding with a faked vault and a faked `wasi:http` send, and each error after step 4; a redirect refused; an `Authorization` route accepted by watane, with the credential absent from the caller's response; the page-only routes; the fake's script |
+| contract | `tests/send.json` = `fake/tests/send.json` (byte-identical), `tests/forward.json`, `tests/missing-credential.json`, `tests/bad-credential.json`, `tests/vault-unavailable.json`, `tests/upstream-failure.json`, `tests/redirect.json`, `tests/authorization-route.json`, `tests/route-header-refused.json`, `tests/routes.json`, `fake/tests/script.json` | `send`'s refusals as a scoped caller on both mods; forwarding with a faked vault and a faked `wasi:http` send, and each error after step 4; a redirect refused; a mod's own `Authorization` header accepted by watane, `set-cookie` dropped and no credential in the caller's response; the route's header appended (a `Connection` route, which watane refuses: upstream-failure); the page-only routes; the fake's script |
 | page | `tests/page.test.js` (node, a scripted `watane` and a small DOM) | the form, the table, and only known error texts on the page |
 | gate | `tests/gate.test.sh` | the gate's shared-copy checks fail on a drifted copy |
 
@@ -199,9 +199,12 @@ the scope rule is proven in the contract files. The `wasi:http/client` fake answ
 for every send of a file and does not show the request sent, so the credential header itself is
 proven by unit tests of the request the gateway builds. A real HTTPS host (FUNCTIONAL F-HOST-1)
 needs a person's grant of `http-any` in an installed watane; a preview never takes the real
-transport (watane host 6.8). `./check.sh` is the gate: docs, spec-lint, the copies, `cargo fmt`
-and `clippy` of each crate, `watane-dev test` of each mod with its grants, then
-`tests/page.test.js`.
+transport (watane host 6.8). Accepted risk R1.1: the real-host leg on watane rc.9, "a local
+address is refused" (watane host 6.8) included, is shown on the human's rc.9 Mac test (ST7b
+demo), not in the cloud (the proxy refuses echo hosts, there is no vault repository, the Linux
+archive holds no app); if that test fails, it comes back as a slice. `./check.sh` is the gate:
+docs, spec-lint, the copies, `cargo fmt` and `clippy` of each crate, `watane-dev` at the version
+CI pins, `watane-dev test` of each mod with its grants, then `tests/page.test.js`.
 
 ## 6. Security
 

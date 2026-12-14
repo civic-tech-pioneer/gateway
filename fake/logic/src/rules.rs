@@ -199,7 +199,7 @@ pub struct Template(Vec<Part>);
 impl Template {
     /// Reads a template; `None` is bad-value.
     pub fn parse(text: &str) -> Option<Template> {
-        // No control character, a tab included (F-ROUTE-1); a filled value may hold one.
+        // No ASCII control byte, a tab included (F-ROUTE-1); a filled value may hold one.
         if text.is_empty()
             || text.len() > MAX_TEMPLATE
             || text.bytes().any(|b| b.is_ascii_control())
