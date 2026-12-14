@@ -6,6 +6,13 @@ Kept by the deputy (`/deputy`). The factory's process: `.claude/factory/README.m
 
 ## Sketched
 
+### S515 gateway upkeep: the route header append is pinned again; S496 polish (#12)
+Upkeep lane. Issue: #12 (P1.1 first: a test guard lost on rc.9; then P1.2 to P1.5 polish and the R1.1 line). Exempt from the size rule (upkeep). Sketched without own spec-check.
+1. A contract test fails if `send` stops appending the route's header (the mutant `outgoing(&request.headers, None)` is caught on the pinned watane), as #12 P1.1 describes; no `expect` key in the http fake.
+2. Each other item of #12 holds as its issue states it (P1.2 to P1.5, and R1.1's line in TECHNICAL 5), or the PR says which it leaves and why (`Refs #12`).
+- Touches: this repository only (`tests/`, `check.sh`, `logic/src/`, `fake/`, `design/TECHNICAL.md`, `factory/tasks/`). Interfaces: none changed.
+- Protects: guard (#12 P1.1), polish (#12).
+
 ## Done
 
 ## Deputy decisions
