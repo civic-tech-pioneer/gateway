@@ -114,12 +114,3 @@ F-FAKE-2).
 - A streamed response body: an additive function in a new minor version (TECHNICAL 7).
 - Route kinds beyond one header per host: query-string keys, request signing, OAuth refresh (the
   vision, "Routes").
-
-## Open
-
-- O-1 The vision's interface block names package `secrets:gateway@0.1.0` with `wasi:http`
-  request and response types and a body "copied as it arrives". watane pkg 4.7 lets no resource,
-  and no future or stream in a parameter or wrapped in a result, cross a mod link, and accepts only
-  the namespace `mods`; so `send` is built as `mods:gateway/send@0.1.0` with records and buffered
-  bodies (the deputy's answer to BLOCKED S490, option (a)). The vision's block awaits the human's
-  approval. Owner: the deputy, with the human.
