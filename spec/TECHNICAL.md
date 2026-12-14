@@ -222,7 +222,7 @@ Assets: the credentials the routes fill from the vault; the authority the any-ho
 Not protected: a caller whose scope names a routed host sends any request there with the
 credential (that is what the participant approved); an upstream that echoes request headers in
 its response hands the credential to the caller. The gateway holds `http-any` and a vault scope
-`*`: the participant trusts the gateway itself (watane F-VAULT-4). watane, not the gateway,
+`*`: the participant trusts the gateway itself (watane `F-VAULT-4`). watane, not the gateway,
 refuses a local address on the any-host path (host 6.8). A route's literal text is not a secret
 and is shown on the page; a participant who types a secret there instead of a key shows it.
 

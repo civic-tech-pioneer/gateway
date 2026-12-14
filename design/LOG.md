@@ -2,6 +2,14 @@
 
 A record, newest first: never cite it as a rule.
 
+## 2026-12-14: adopted by spec-adopt
+
+Adopted by spec-adopt (plugin 0.1.35), in the spec rollout PR: `[spec]` in `factory/config.toml`
+(levels, and `records` for slice ids, review rounds and this repository's issue numbers); watane's
+`F-VAULT-4` cited in backticks. The vision had no goal ids: the goals V1 to V4 and the non-goals
+VB1 to VB4 are proposed with the vision on its template, and the FUNCTIONAL areas cite them in the
+same commit.
+
 ## 2026-12-13: the vision's interface in plain words
 
 The human, in watane's sync session, on the proposal to replace this VISION's WIT block with plain words and to reword the never line as "Never one vendor's protocol: requests are standard web requests.", answered: "agree with the rest". They also said: "a vision shouldn't contain technical details".
