@@ -6,7 +6,7 @@ watane checkout: pkg 4.2, 4.5, 4.7; host 6.8, 6.15, 19.4; dev 8.1). Code cites t
 
 ## 1. Constraints
 
-Realises: – (watane's mod model and the vision's Never list)
+Realises: – (watane's mod model and the vision's non-goals)
 
 - A watane mod: a Rust logic part built to `wasm32-wasip3`, a page in `ui/`, a WIT world between
   them; `watane-dev` checks, builds and tests it. Each call runs in a fresh instance (host 6.5), so
@@ -233,8 +233,8 @@ Realises: – (the choices below, with their reasons)
 | Rule in force | Reason | Cost to undo |
 |---|---|---|
 | package `mods:gateway@0.1.0`, interface `send` | watane allows only `mods` | high: every consumer's import; the scope key stays |
-| records with buffered bodies, not `wasi:http` types (the human agreed; NOTES.md) | no resource or wrapped stream crosses a mod link (pkg 4.7); host bodies are bounded to 1 MiB anyway | low to widen: a streamed `send` is an additive function in a new minor version, reusing `forward` |
-| a host with no route is sent without a credential | the vision, "Routes" | low |
+| records with buffered bodies, not `wasi:http` types (the human agreed; `design/NOTES.md`) | no resource or wrapped stream crosses a mod link (pkg 4.7); host bodies are bounded to 1 MiB anyway | low to widen: a streamed `send` is an additive function in a new minor version, reusing `forward` |
+| a host with no route is sent without a credential | the human's decision on routes (`design/NOTES.md`) | low |
 | a caller setting the route's own header is bad-request | it could otherwise spoof or shadow the credential | low |
 | no IPv6 literal, no name ending in a numeric label but a dotted quad | the host checked must be the host watane dials | low |
 | no log | nothing in the outcomes needs one; none can leak | low |

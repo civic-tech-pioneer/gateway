@@ -27,7 +27,7 @@ about a person or a mod describe what the gateway allows or enables.
 
 ## Requirements
 
-### 2.1 Sending (serves the vision's Why: "sends HTTPS requests for the mods that call it, adds the credential"; Owns: "the forwarded stream")
+### 2.1 Sending (serves V1)
 
 - **F-SEND-1** When a caller sends a request to a host its scope covers, the gateway sends it to that host over HTTPS, with the caller's method, path, query, headers and body, and answers with the upstream response.
 - **F-SEND-2** When the request's host has a route, the gateway adds the route's header with the credential, filled from the vault at that call; the caller never receives the credential from the gateway.
@@ -35,28 +35,28 @@ about a person or a mod describe what the gateway allows or enables.
 - **F-SEND-4** The response holds the upstream status, every upstream header except `set-cookie` (any case), and the upstream body read to its end.
 - **F-SEND-5** The gateway follows no redirect: watane refuses a 3xx response (host 19.4), so the gateway answers upstream-failure and the caller gets no `Location`.
 
-### 2.2 The caller's scope (serves the vision's Decisions: "The consumer's scope"; Never: "a request to a host that the caller's approved scope does not name")
+### 2.2 The caller's scope (serves V2, VB2)
 
 - **F-SCOPE-1** The gateway reads a scope as hosts separated by spaces, tabs, line ends or commas. An entry that is not a host covers nothing.
 - **F-SCOPE-2** If the caller's scope does not cover the request's host, the gateway answers not-in-scope and sends nothing.
 - **F-SCOPE-3** A caller with no approved scope, and any call from a page or an agent, gets not-in-scope for every request.
 - **F-SCOPE-4** The gateway decides each request from the scope that watane gives it for that call; a changed or withdrawn approval applies at the next call.
 
-### 2.3 Refused requests (serves the vision's Decisions: "Routes": "A consumer's own `Authorization`, `Cookie` and `Proxy-*` headers are refused")
+### 2.3 Refused requests (serves V1)
 
 - **F-REQ-1** If a request's URL is not `https`, holds a user name or password, has no host, or names its host in a form the gateway does not read (TECHNICAL 3), the gateway answers bad-request and sends nothing.
 - **F-REQ-2** If a request sets a credential header itself, in any case, the gateway answers bad-request and sends nothing.
 - **F-REQ-3** If a request's method or a header name is not an HTTP token, a header value holds a control character, its body is over 1 MiB, or watane refuses one of its headers, the gateway answers bad-request and sends nothing.
 - **F-REQ-4** A malformed URL is answered bad-request before the scope is read; a well-formed request outside the caller's scope is answered not-in-scope before its headers are checked.
 
-### 2.4 Errors (serves C12 and the vision's Never: "a credential in an item, an error, a log or a page")
+### 2.4 Errors (serves V1, VB1)
 
 - **F-ERR-1** If a route names a key that the vault has no value for, or a value that cannot be a header value, the gateway answers missing-credential and sends nothing.
 - **F-ERR-2** If the vault refuses the gateway's own read (its scope was withheld), the gateway answers vault-unavailable and sends nothing.
 - **F-ERR-3** If the upstream cannot be reached, watane refuses the send or its 3xx response, the response is over 1 MiB, or its body fails before its end, the gateway answers upstream-failure.
 - **F-ERR-4** Each error is one of the five cases and carries no text, so no error holds a credential.
 
-### 2.5 Routes (serves the vision's Decisions: "Routes"; "The gateway's own vault scope")
+### 2.5 Routes (serves V3, VB3)
 
 - **F-ROUTE-1** A route has a host, a header name that is an HTTP token and not `Host` or a `Proxy-*` header, and a value template of 1 to 4096 bytes with no ASCII control byte, that names at least one vault key in braces. The gateway refuses any other route: bad-host, bad-header or bad-value.
 - **F-ROUTE-2** There is at most one route per host; putting a route for a host replaces its route.
@@ -64,23 +64,23 @@ about a person or a mod describe what the gateway allows or enables.
 - **F-ROUTE-4** The gateway reads each key of a route from the vault at each use, under its own scope `*`; it keeps no credential between calls.
 - **F-ROUTE-5** If anything but the gateway's own page calls a routes function, the gateway refuses it with not-page and changes nothing.
 
-### 2.6 No credential shown (serves the vision's Never: "a credential in an item, an error, a log or a page"; "a store of secrets")
+### 2.6 No credential shown (serves V1, VB1, VB3)
 
 - **F-SECRET-1** No function of the gateway returns a credential: `send` answers the upstream response, and the routes functions answer value templates, which name keys only.
 - **F-SECRET-2** The gateway writes no log and keeps no credential in its state.
 
-### 2.7 The page (serves the vision's Who: "The participant, who configures which header goes to which host")
+### 2.7 The page (serves V3)
 
 - **F-PAGE-1** The gateway's page lists the routes, one per host, with the header name and the value template.
 - **F-PAGE-2** The page lets the participant add, replace and remove a route, and says why a route is refused in its own words.
 - **F-PAGE-3** The page shows only its own texts for a failed call, never the error's own words.
 
-### 2.8 For makers (serves the vision's Owns: "the public interface, its contract tests, and a scripted fake")
+### 2.8 For makers (serves V4)
 
 - **F-FAKE-1** The gateway project provides a scripted fake of `send`. A maker, through an agent or a contract test, scripts per host a response or one of the five errors; the fake applies the gateway's scope rule and request checks, drops `set-cookie`, and never reaches a vault or the network.
 - **F-FAKE-2** The gateway's contract tests of `send` pass against the gateway and against the scripted fake.
 
-### 2.9 The real host (serves the vision's Decisions: "Destinations")
+### 2.9 The real host (serves V2)
 
 - **F-HOST-1** The gateway asks watane for the any-HTTPS-host grant and no named host; a request reaches a host only when the caller's scope names it, and watane refuses a local address.
 
@@ -113,4 +113,4 @@ F-FAKE-2).
 
 - A streamed response body: an additive function in a new minor version (TECHNICAL 7).
 - Route kinds beyond one header per host: query-string keys, request signing, OAuth refresh (the
-  vision, "Routes").
+  vision, Later).
