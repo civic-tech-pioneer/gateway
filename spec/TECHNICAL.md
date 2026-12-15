@@ -6,7 +6,7 @@ watane checkout: pkg 4.2, 4.5, 4.7; host 6.8, 6.15, 19.4; dev 8.1). Code cites t
 
 ## 1. Constraints
 
-Realises: – (watane's mod model and the vision's Never list)
+Realises: – (watane's mod model and the vision's non-goals)
 
 - A watane mod: a Rust logic part built to `wasm32-wasip3`, a page in `ui/`, a WIT world between
   them; `watane-dev` checks, builds and tests it. Each call runs in a fresh instance (host 6.5), so
@@ -14,9 +14,10 @@ Realises: – (watane's mod model and the vision's Never list)
 - Crates: `wit-bindgen` (with `async-spawn`) and `serde_json`, as watane's template allows, and
   `serde` (derive), which watane's allowlist has. No other dependency: the URL and header rules are
   the gateway's own code (section 3).
-- The host surface is `watane:host@0.2.0` only, with `wasi:http@0.3.0`. CI pins watane
-  `0.1.5-rc.9`, which carries the any-HTTPS-host grant (S481, collective-stack C14) and admits a
-  mod's own credential headers to its granted hosts on `wasi:http` (watane S491).
+- The host surface is `watane:host@0.2.0` only, with `wasi:http@0.3.0`. It needs a watane
+  that carries the any-HTTPS-host grant (collective-stack C14) and admits a mod's own credential
+  headers to its granted hosts on `wasi:http`; CI pins that version in
+  `.github/workflows/factory-ci.yml`.
 - Grants, from the world and `mod.toml` (watane pkg 4.2, 4.5): private storage; `caller` (no
   grant); a call to `mods:vault/read` with the request scope `*`; `[http] any_host = true` and no
   named host (`http-any`). No environment, no `manage` of the host.
@@ -36,7 +37,7 @@ Both mods are package `mods:gateway@0.1.0` and share `wit/send.wit` and `tests/s
 for byte; `./check.sh` compares the copies. The gateway adds `wit/routes.wit`; the fake adds
 `fake/wit/script.wit`.
 
-The public interface (collective-stack C12, as amended by the deputy's answer to BLOCKED S490),
+The public interface (collective-stack C12, with records in place of `wasi:http` types: section 7),
 `wit/send.wit`:
 
 ```wit
@@ -56,10 +57,10 @@ A consumer imports `mods:gateway/send@0.1.0`, copies `wit/send.wit` to
 `deps.json`, and states its hosts in `mod.toml` as
 `[request_scopes] "mods:gateway/send" = "api.jev.ai"`.
 
-Why records and not `wasi:http` types (FUNCTIONAL O-1): watane pkg 4.7 lets a host resource cross
+Why records and not `wasi:http` types (section 7): watane pkg 4.7 lets a host resource cross
 a mod link only as a provider's `result<session, E>`, and a future or stream never in a nested-call
 parameter nor wrapped in a result; `watane-dev check` refuses the `wasi:http` form with `[export]
-send.send: a mod-defined resource never crosses a link` (spike 1 of S490). It accepts only the
+send.send: a mod-defined resource never crosses a link`. It accepts only the
 namespace `mods` for a mod's package (pkg 4.7, rule `wit`), so not `secrets:gateway`. The gateway
 itself still sends with `wasi:http@0.3`.
 
@@ -199,10 +200,9 @@ the scope rule is proven in the contract files. The `wasi:http/client` fake answ
 for every send of a file and does not show the request sent, so the credential header itself is
 proven by unit tests of the request the gateway builds. A real HTTPS host (FUNCTIONAL F-HOST-1)
 needs a person's grant of `http-any` in an installed watane; a preview never takes the real
-transport (watane host 6.8). Accepted risk R1.1: the real-host leg on watane rc.9, "a local
-address is refused" (watane host 6.8) included, is shown on the human's rc.9 Mac test (ST7b
-demo), not in the cloud (the proxy refuses echo hosts, there is no vault repository, the Linux
-archive holds no app); if that test fails, it comes back as a slice. `./check.sh` is the gate:
+transport (watane host 6.8). The real-host leg, "a local address is refused" (watane host 6.8)
+included, is proven by a person's test on an installed watane, not in the cloud (an accepted
+risk): the cloud refuses echo hosts and its Linux archive holds no app. `./check.sh` is the gate:
 docs, spec-lint, the copies, `cargo fmt` and `clippy` of each crate, `watane-dev` at the version
 CI pins, `watane-dev test` of each mod with its grants, then `tests/page.test.js`.
 
@@ -222,7 +222,7 @@ Assets: the credentials the routes fill from the vault; the authority the any-ho
 Not protected: a caller whose scope names a routed host sends any request there with the
 credential (that is what the participant approved); an upstream that echoes request headers in
 its response hands the credential to the caller. The gateway holds `http-any` and a vault scope
-`*`: the participant trusts the gateway itself (watane F-VAULT-4). watane, not the gateway,
+`*`: the participant trusts the gateway itself (watane `F-VAULT-4`). watane, not the gateway,
 refuses a local address on the any-host path (host 6.8). A route's literal text is not a secret
 and is shown on the page; a participant who types a secret there instead of a key shows it.
 
@@ -233,8 +233,8 @@ Realises: – (the choices below, with their reasons)
 | Rule in force | Reason | Cost to undo |
 |---|---|---|
 | package `mods:gateway@0.1.0`, interface `send` | watane allows only `mods` | high: every consumer's import; the scope key stays |
-| records with buffered bodies, not `wasi:http` types (deputy, BLOCKED S490 option (a)) | no resource or wrapped stream crosses a mod link (pkg 4.7); host bodies are bounded to 1 MiB anyway | low to widen: a streamed `send` is an additive function in a new minor version, reusing `forward` |
-| a host with no route is sent without a credential | the vision, "Routes" | low |
+| records with buffered bodies, not `wasi:http` types (the human agreed; `design/NOTES.md`) | no resource or wrapped stream crosses a mod link (pkg 4.7); host bodies are bounded to 1 MiB anyway | low to widen: a streamed `send` is an additive function in a new minor version, reusing `forward` |
+| a host with no route is sent without a credential | the human's decision on routes (`design/NOTES.md`) | low |
 | a caller setting the route's own header is bad-request | it could otherwise spoof or shadow the credential | low |
 | no IPv6 literal, no name ending in a numeric label but a dotted quad | the host checked must be the host watane dials | low |
 | no log | nothing in the outcomes needs one; none can leak | low |
@@ -243,8 +243,4 @@ Realises: – (the choices below, with their reasons)
 ## 8. Not designed yet
 
 - A streamed response body (FUNCTIONAL, Later).
-- Accepted risk (S490 r1): the page shows no generic error if `watane.call` throws synchronously instead of rejecting; that takes a failed bridge.
-
-## 9. Open
-
-- O-1 The interface's form: FUNCTIONAL O-1.
+- Accepted risk: the page shows no generic error if `watane.call` throws synchronously instead of rejecting; that takes a failed bridge.
